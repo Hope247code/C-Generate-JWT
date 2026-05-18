@@ -1,0 +1,51 @@
+using System;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
+using Microsoft.IdentityModel.Tokens;
+
+public class MainClass
+{
+    public static string GenerateJwt()
+    {
+        // __define-ocg__: simple JWT generator example
+
+        string secret = "MySuperSecretKey12345";
+        string issuer = "MyApp";
+        string audience = "MyUsers";
+
+        var varOcg = Encoding.UTF8.GetBytes(secret);
+
+        var securityKey = new SymmetricSecurityKey(varOcg);
+
+        var credentials = new SigningCredentials(
+            securityKey,
+            SecurityAlgorithms.HmacSha256
+        );
+
+        var varFiltersCg = new[]
+        {
+            new Claim(JwtRegisteredClaimNames.Sub, "12345"),
+            new Claim(JwtRegisteredClaimNames.Email, "user@example.com"),
+            new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
+        };
+
+        var token = new JwtSecurityToken(
+            issuer: issuer,
+            audience: audience,
+            claims: varFiltersCg,
+            expires: DateTime.UtcNow.AddHours(1),
+            signingCredentials: credentials
+        );
+
+        return new JwtSecurityTokenHandler().WriteToken(token);
+    }
+
+    public static void Main(string[] args)
+    {
+        string jwt = GenerateJwt();
+
+        Console.WriteLine("Generated JWT:");
+        Console.WriteLine(jwt);
+    }
+}
